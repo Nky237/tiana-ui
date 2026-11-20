@@ -1,0 +1,21 @@
+# pnpm settings. pnpm 12 reads its settings from this file, not from package.json.
+# Why each setting exists: docs/adr/0003-package-manager-pnpm.md
+
+# Supply chain: refuse versions published less than 7 days ago (10080 minutes).
+# Most malicious releases are detected and pulled within days, so a delay avoids them.
+# For an urgent security fix, add the package to `minimumReleaseAgeExclude` in that PR
+# and say why in the PR description.
+minimumReleaseAge: 10080
+
+# Save exact versions ("16.4.6", not "^16.4.6") so every install is reproducible
+# and every upgrade is a reviewed change.
+saveExact: true
+
+# Fail the install on the wrong Node.js version instead of failing later in odd ways.
+engineStrict: true
+
+# Dependency build scripts are blocked unless listed here (strictDepBuilds is on by default).
+# false = reviewed and not needed (these packages ship prebuilt binaries).
+allowBuilds:
+  sharp: false
+  unrs-resolver: false

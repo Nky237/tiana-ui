@@ -1,0 +1,81 @@
+# Tiana
+
+A production-grade starter for **public-facing** websites and apps: secure, accessible and fast by default. Every file, setting and dependency has a written reason. This README gives the short version; [`docs/adr/`](docs/adr/) has the full reasoning.
+
+> **Status:** Phase 1 of 12 (scaffold and tooling). Not yet ready to build a site on. See [Roadmap](#roadmap).
+
+## Quick start
+
+Requirements: **Node.js 26** and **pnpm 12**.
+
+```bash
+nvm install            # reads .nvmrc (Node 26)
+npm install -g pnpm@12 # Node 26 no longer ships Corepack
+pnpm install
+pnpm dev               # http://localhost:3000
+```
+
+## Scripts
+
+| Script                              | What it does                                         |
+| ----------------------------------- | ---------------------------------------------------- |
+| `pnpm dev`                          | Development server (Turbopack)                       |
+| `pnpm build` / `pnpm start`         | Production build / serve it                          |
+| `pnpm lint` / `pnpm lint:fix`       | ESLint; any warning fails                            |
+| `pnpm format` / `pnpm format:check` | Prettier                                             |
+| `pnpm typecheck`                    | Generate route types, then `tsc`                     |
+| `pnpm test` / `pnpm test:watch`     | Vitest                                               |
+| `pnpm check`                        | Everything CI runs, in order. Run before every push. |
+
+## Why we chose this
+
+One row per decision. Follow the ADR link for context, alternatives and trade-offs.
+
+| Area               | Choice                                                                                                | Alternatives considered                                      | Why                                                                                                                                                                                                                                   | Details                                                              |
+| ------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Decision records   | ADR per decision + this table                                                                         | README only, wiki                                            | Reasons change in the same PR as the code, so they don't drift                                                                                                                                                                        | [0001](docs/adr/0001-record-architecture-decisions.md)               |
+| Framework          | **Next.js 16** (App Router, Server Components)                                                        | Vite + React SPA, React Router 7, TanStack Start, Astro      | Public sites need SEO, link previews, fast first load on phones, forms that work without JavaScript, and secrets kept on the server. A browser-only React app can't give those. _Internal admin tools can reasonably use a Vite SPA._ | [0002](docs/adr/0002-nextjs-for-public-facing-sites.md)              |
+| Package manager    | **pnpm 12**                                                                                           | npm 11, Bun, Yarn                                            | Strict `node_modules` by default (no phantom dependencies), install scripts blocked unless allowed, 7-day delay on new releases, mature workspaces for future shared packages                                                         | [0003](docs/adr/0003-package-manager-pnpm.md)                        |
+| Dependency updates | **Dependabot**, weekly, grouped, 7-day cooldown                                                       | Renovate                                                     | Built into GitHub: no third-party app gets access to a private repo                                                                                                                                                                   | [0003](docs/adr/0003-package-manager-pnpm.md)                        |
+| Versions           | **Exact pins**, at least 7 days old                                                                   | Caret ranges                                                 | Reproducible installs; every upgrade is reviewed; brand-new (possibly malicious) releases are skipped                                                                                                                                 | [0003](docs/adr/0003-package-manager-pnpm.md)                        |
+| Runtime            | **Node.js 26 LTS**                                                                                    | Node 24 LTS                                                  | Current LTS and Vercel's default runtime                                                                                                                                                                                              | [0004](docs/adr/0004-runtime-language-and-versions.md)               |
+| Language           | **TypeScript 6** with extra strict flags                                                              | TypeScript 7 (Go port)                                       | typescript-eslint, our main type-aware safety net, doesn't support TS 7 yet                                                                                                                                                           | [0004](docs/adr/0004-runtime-language-and-versions.md)               |
+| UI library         | **React 19.3** + React Compiler                                                                       | React 19.2, manual memoisation                               | Ships with Next 16.4; the compiler memoises automatically                                                                                                                                                                             | [0004](docs/adr/0004-runtime-language-and-versions.md)               |
+| Data access        | **Backend-for-Frontend:** the browser only talks to our server                                        | Browser calls the backend directly; `rewrites()` passthrough | Tokens and backend URLs never reach the browser; every input validated server-side; one place for timeouts, retries and error mapping                                                                                                 | [0005](docs/adr/0005-backend-for-frontend.md)                        |
+| Linting            | **ESLint 10** + Next, typescript-eslint strict, jsx-a11y strict, built-in security rules, layer rules | Biome, oxlint, eslint-plugin-security                        | Only ESLint covers type-aware, accessibility and React Compiler rules together; security uses built-in rules (the plugin targets Node backends); a test proves each guard fires                                                       | [0006](docs/adr/0006-linting-and-formatting.md)                      |
+| Formatting         | **Prettier**                                                                                          | Biome, ESLint stylistic rules                                | Formatting is not worth debating; ESLint focuses on correctness                                                                                                                                                                       | [0006](docs/adr/0006-linting-and-formatting.md)                      |
+| Git hooks          | **Husky + lint-staged + commitlint**                                                                  | lefthook, commitizen                                         | Fast checks before each commit; Conventional Commits without interactive prompts; CI re-checks everything                                                                                                                             | [0006](docs/adr/0006-linting-and-formatting.md)                      |
+| Security headers   | **Strict CSP**; nonce vs hash decided by a Phase 4 spike                                              | Allowing `unsafe-inline`                                     | Security wins over static rendering if both can't be had                                                                                                                                                                              | [0007](docs/adr/0007-content-security-policy-strategy.md) (proposed) |
+| Secret leaks       | `server-only`, minimal props, bundle scan                                                             | React taint APIs                                             | Taint needs React's experimental channel                                                                                                                                                                                              | [0008](docs/adr/0008-no-react-taint.md)                              |
+| Tests              | **Vitest** (+ Playwright and axe later)                                                               | Jest, Vitest Browser Mode                                    | Fast, native TypeScript/ESM; real-browser checks belong in Playwright                                                                                                                                                                 | [0009](docs/adr/0009-testing-with-vitest.md)                         |
+
+## Project map
+
+```text
+src/app/              Routes (App Router). More folders arrive with their phase; each gets a README.
+tests/tooling/        Tests that prove our tooling rules fire
+docs/adr/             Architecture Decision Records
+docs/research/        Reference repos: what we adopted, saved for the admin boilerplate, and avoided
+.github/              CI and Dependabot
+AGENTS.md, CLAUDE.md  Rules for AI coding agents
+```
+
+## Deployment
+
+Built for **Vercel** (Node.js 26 runtime). Vercel reads the pnpm version from `packageManager` and the Node version from `engines`.
+
+## Roadmap
+
+0. ~~Verify and plan~~
+1. **Scaffold and tooling** (current)
+2. Config: env schemas, typed config, startup validation
+3. HTTP client and error model
+4. Security layer: headers, CSP, safe redirects, rate limiting
+5. Design system: Tailwind v4 tokens, shadcn + Base UI, theme
+6. Site config, layout, navbar and footer
+7. Content layer and pages
+8. Contact feature and the TanStack Query example
+9. Legal templates and placeholder guard
+10. SEO and metadata
+11. Testing and CI completion (Playwright, axe, Lighthouse, budgets)
+12. Documentation pass

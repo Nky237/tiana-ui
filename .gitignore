@@ -1,0 +1,29 @@
+# Dependencies
+/node_modules
+
+# Next.js build output
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# Tests
+/coverage
+/playwright-report
+/test-results
+
+# Environment files: never commit real values. .env.example documents every variable.
+.env*
+!.env.example
+
+# Vercel
+.vercel
+
+# Personal Claude Code settings (shared settings live in .claude/settings.json)
+.claude/settings.local.json
+
+# OS and logs
+.DS_Store
+*.pem
+*.log

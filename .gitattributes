@@ -1,0 +1,8 @@
+# Normalise line endings so Windows checkouts don't produce whitespace-only diffs.
+* text=auto eol=lf
+*.ico binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.avif binary
+*.woff2 binary

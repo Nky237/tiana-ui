@@ -1,0 +1,9 @@
+# Generated or machine-owned files
+pnpm-lock.yaml
+next-env.d.ts
+.next/
+out/
+build/
+coverage/
+playwright-report/
+test-results/

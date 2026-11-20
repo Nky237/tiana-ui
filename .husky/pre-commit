@@ -1,0 +1,3 @@
+pnpm exec lint-staged
+# Type errors in one file can come from a change in another, so this checks the whole project.
+pnpm typecheck

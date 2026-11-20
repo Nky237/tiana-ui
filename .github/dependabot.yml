@@ -1,0 +1,31 @@
+# Automated dependency update PRs. Why Dependabot, not Renovate: docs/adr/0003-package-manager-pnpm.md
+# Security updates are separate and skip the cooldown, so fixes arrive immediately.
+version: 2
+updates:
+  - package-ecosystem: npm # also covers pnpm
+    directory: /
+    schedule:
+      interval: weekly
+    # Match pnpm's minimumReleaseAge: wait 7 days before proposing a new version.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    groups:
+      # Packages that must move together go in one PR.
+      next-and-react:
+        patterns:
+          ["next", "eslint-config-next", "react", "react-dom", "@types/react", "@types/react-dom"]
+      lint-and-format:
+        patterns: ["eslint", "@eslint/*", "eslint-plugin-*", "typescript-eslint", "prettier"]
+      git-hooks:
+        patterns: ["husky", "lint-staged", "@commitlint/*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
