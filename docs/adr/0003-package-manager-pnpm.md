@@ -17,7 +17,7 @@ Facts below were checked against each tool's own docs on 2026-11-14.
 | ------------------- | ---------------- | ------------------------------------------------------------------------------------------ |
 | `minimumReleaseAge` | `10080` (7 days) | Malicious releases are usually detected and pulled within days. pnpm's default is 1 day.   |
 | `saveExact`         | `true`           | Exact versions: every upgrade is a reviewed diff.                                          |
-| `engineStrict`      | `true`           | Wrong Node version fails the install immediately.                                          |
+| `engineStrict`      | ~~`true`~~ off   | Removed on 2026-11-29: see [Amendment](#amendment-2026-11-29-enginestrict-removed).        |
 | `allowBuilds`       | explicit list    | Dependency build scripts are blocked unless reviewed (`strictDepBuilds` is on by default). |
 
 **Dependency updates: Dependabot**, weekly, grouped, with a 7-day `cooldown` matching `minimumReleaseAge`. Security updates bypass the cooldown by design.
@@ -48,3 +48,11 @@ npm has closed much of the gap on install scripts and release age. pnpm still wi
 ## Revisit when
 
 npm makes strict (`linked`) installs the default, or Dependabot stops covering what we need.
+
+## Amendment 2026-11-29: `engineStrict` removed
+
+Dependabot runs `pnpm install` on its own machine, which uses Node 24. With `engineStrict: true`, pnpm refused to install there (`ERR_PNPM_UNSUPPORTED_ENGINE`), so every npm update job failed and we received no package updates, including security fixes. GitHub offers no setting to choose Dependabot's Node version.
+
+`engineStrict` is now off, so pnpm **warns** on the wrong Node version instead of refusing. Node 26 is still enforced where it matters: `engines` in `package.json` (Vercel reads it), and `.nvmrc` (local tools and CI read it). We rejected widening `engines` to allow Node 24, because Vercel would then be allowed to run the live site on 24.
+
+Restore `engineStrict: true` when Dependabot runs Node 26.

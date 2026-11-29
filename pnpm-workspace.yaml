@@ -11,9 +11,6 @@ minimumReleaseAge: 10080
 # and every upgrade is a reviewed change.
 saveExact: true
 
-# Fail the install on the wrong Node.js version instead of failing later in odd ways.
-engineStrict: true
-
 # Dependency build scripts are blocked unless listed here (strictDepBuilds is on by default).
 # false = reviewed and not needed (these packages ship prebuilt binaries).
 allowBuilds:
