@@ -44,6 +44,7 @@
 
   /* Status: reserved for meaning, always with an icon or words, never colour alone */
   --color-danger: light-dark(#b91c1c, #f87171);
+  --color-danger-foreground: light-dark(#ffffff, #0b1120);
   --color-danger-subtle: light-dark(#fef2f2, #2a1215);
   --color-success: light-dark(#15803d, #4ade80);
   --color-success-subtle: light-dark(#f0fdf4, #0f2417);

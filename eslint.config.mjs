@@ -149,7 +149,7 @@ export default defineConfig([
   {
     name: "tiana/no-direct-env",
     files: ["**/*.{ts,tsx,mts}"],
-    ignores: ["src/config/**", "next.config.ts"],
+    ignores: ["src/config/**", "next.config.ts", "playwright.config.ts"],
     rules: {
       "no-restricted-properties": [
         "error",
@@ -160,6 +160,14 @@ export default defineConfig([
         },
       ],
     },
+  },
+
+  // Playwright fixtures: their callback is named `use` (not a React hook), and a fixture that
+  // needs no other fixtures must still destructure an empty object.
+  {
+    name: "tiana/playwright-fixtures",
+    files: ["tests/e2e/**/*.ts"],
+    rules: { "react-hooks/rules-of-hooks": "off", "no-empty-pattern": "off" },
   },
 
   // Named exports only, except where Next.js requires a default export.

@@ -12,6 +12,7 @@ next-env.d.ts
 /coverage
 /playwright-report
 /test-results
+/.lighthouseci
 
 # Environment files: never commit real values. .env.example documents every variable.
 .env*

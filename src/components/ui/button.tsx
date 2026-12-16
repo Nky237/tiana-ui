@@ -23,7 +23,7 @@ export const buttonVariants = cva(
         outline: "border border-border bg-background text-foreground hover:bg-surface",
         ghost: "text-foreground hover:bg-surface",
         /** Destructive actions only (Delete). */
-        danger: "bg-danger text-white hover:opacity-90",
+        danger: "bg-danger text-danger-foreground hover:opacity-90",
         link: "h-auto px-0 text-primary underline-offset-4 hover:underline",
       },
       size: {

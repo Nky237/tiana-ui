@@ -45,6 +45,42 @@ jobs:
           SITE_URL: https://example.com
           API_BASE_URL: https://api.example.com
 
+  # Real-browser checks on a production build with the mock backend: every flow, accessibility
+  # (axe, WCAG 2.2 AA), CSP, SEO tags, then Lighthouse budgets. See docs/adr/0016.
+  e2e:
+    name: Browser tests and Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SITE_URL: http://localhost:3100
+      API_BASE_URL: https://api.example.com
+      API_MOCK: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Playwright's Chromium and the system libraries it needs. Lighthouse uses the runner's Chrome.
+      - run: pnpm exec playwright install --with-deps chromium
+      # Builds the site, starts it and runs every browser test (playwright.config.ts).
+      - run: pnpm test:e2e
+      - run: pnpm lighthouse
+      # On failure, keep the reports and traces for a week so the cause can be seen.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-test-reports
+          path: |
+            playwright-report/
+            test-results/
+            .lighthouseci/
+          retention-days: 7
+
   audit:
     name: Dependency audit
     runs-on: ubuntu-latest

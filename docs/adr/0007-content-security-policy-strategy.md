@@ -43,6 +43,10 @@ Built the scaffold with `experimental.sri` and the strictest static policy (`scr
 - `src/lib/security/csp.ts` builds the policy: `script-src 'self' 'nonce-…' 'strict-dynamic'`; `style-src 'self' 'nonce-…'`; `style-src-attr 'unsafe-inline'` (style attributes from UI libraries; they can't run code); `object-src 'none'`; `base-uri`/`form-action 'self'`; `frame-ancestors 'none'`; `connect-src 'self'` (ADR 0005); `upgrade-insecure-requests` over HTTPS. `next dev` alone adds `'unsafe-eval'` and inline styles.
 - The root layout calls `connection()`, so no page is prerendered without a nonce.
 - Verified on `next start`: every inline script carries the nonce, each request gets a new one, and Chrome reports 0 violations. Unit tests pin the policy (no `unsafe-inline` or `unsafe-eval` in production scripts).
+- **In the browser** (`src/components/csp-nonce.tsx`, added in Phase 11 when the browser tests found the problems):
+  - The root layout passes the nonce to client code. Radix's scroll lock reads it through `get-nonce`, and Radix Select through a `nonce` prop, so the `<style>` tags they add at run time are allowed.
+  - Zod runs in jitless mode, so it never tries `new Function`.
+  - The browser tests fail on any CSP issue Chrome records (ADR 0016).
 
 ## Consequences
 

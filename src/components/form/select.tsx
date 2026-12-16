@@ -3,6 +3,7 @@
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
 
+import { useNonce } from "@/components/csp-nonce";
 import { fieldVariants, type FieldVariants } from "@/components/form/variant";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +44,7 @@ export function SelectContent({
   sideOffset = 8,
   ...props
 }: ComponentProps<typeof SelectPrimitive.Content>) {
+  const nonce = useNonce();
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
@@ -57,7 +59,10 @@ export function SelectContent({
         <SelectPrimitive.ScrollUpButton className="flex justify-center py-1 text-muted">
           <ChevronUpIcon aria-hidden="true" className="size-4" />
         </SelectPrimitive.ScrollUpButton>
-        <SelectPrimitive.Viewport className="p-1">{children}</SelectPrimitive.Viewport>
+        {/* Radix adds a <style> tag here; the nonce lets the CSP allow it. */}
+        <SelectPrimitive.Viewport className="p-1" nonce={nonce}>
+          {children}
+        </SelectPrimitive.Viewport>
         <SelectPrimitive.ScrollDownButton className="flex justify-center py-1 text-muted">
           <ChevronDownIcon aria-hidden="true" className="size-4" />
         </SelectPrimitive.ScrollDownButton>

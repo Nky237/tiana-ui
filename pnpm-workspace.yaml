@@ -16,3 +16,9 @@ saveExact: true
 allowBuilds:
   sharp: false
   unrs-resolver: false
+
+# Force a fixed version of a dependency's dependency when the direct dependency hasn't updated
+# yet. Same major version only, so nothing breaks. Remove each line once it's no longer needed.
+overrides:
+  # GHSA advisories for cross-spawn < 7.1.1 (command injection on Windows), via eslint.
+  cross-spawn@<7.1.1: 7.1.2

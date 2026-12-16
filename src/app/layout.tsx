@@ -1,7 +1,8 @@
 import { Inter } from "next/font/google";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
 
+import { NonceProvider } from "@/components/csp-nonce";
 import { env } from "@/config/env";
 import { siteMetadata } from "@/lib/seo";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme";
@@ -23,6 +24,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   await connection();
   // The visitor's light/dark choice, applied before anything is sent: no flash, no script.
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  // Set by src/proxy.ts on every page request.
+  const nonce = (await headers()).get("x-nonce") ?? "";
 
   return (
     <html lang="en" data-theme={theme} className={inter.variable}>
@@ -33,7 +36,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        {children}
+        <NonceProvider nonce={nonce}>{children}</NonceProvider>
       </body>
     </html>
   );
