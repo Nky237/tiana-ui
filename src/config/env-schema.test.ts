@@ -8,7 +8,7 @@ const VALID = { SITE_URL: "https://example.com", API_BASE_URL: "https://api.exam
 
 describe("parseServerEnv", () => {
   it("returns the settings, typed", () => {
-    expect(parseServerEnv(VALID)).toEqual({ ...VALID, APP_ENV: "development" });
+    expect(parseServerEnv(VALID)).toEqual({ ...VALID, API_MOCK: false, APP_ENV: "development" });
   });
 
   it.each([
@@ -40,6 +40,29 @@ describe("parseServerEnv", () => {
 
   it("rejects an unknown VERCEL_ENV", () => {
     expect(() => parseServerEnv({ ...VALID, VERCEL_ENV: "staging" })).toThrow(/VERCEL_ENV/);
+  });
+});
+
+describe("API_MOCK", () => {
+  it('turns the mock backend on with "true"', () => {
+    expect(parseServerEnv({ ...VALID, API_MOCK: "true" }).API_MOCK).toBe(true);
+  });
+
+  it('is off when missing or "false"', () => {
+    expect(parseServerEnv({ ...VALID, API_MOCK: "false" }).API_MOCK).toBe(false);
+    expect(parseServerEnv(VALID).API_MOCK).toBe(false);
+  });
+
+  it("is refused in production", () => {
+    expect(() => parseServerEnv({ ...VALID, API_MOCK: "true", VERCEL_ENV: "production" })).toThrow(
+      /API_MOCK: the mock backend can't be used in production/,
+    );
+  });
+
+  it("is allowed in preview deploys", () => {
+    expect(parseServerEnv({ ...VALID, API_MOCK: "true", VERCEL_ENV: "preview" }).API_MOCK).toBe(
+      true,
+    );
   });
 });
 

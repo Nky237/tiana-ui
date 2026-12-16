@@ -46,7 +46,7 @@ type FieldWrapperProps = {
   id: string;
   label: string;
   hint?: ReactNode;
-  error?: string;
+  error?: string | undefined;
   optional?: boolean;
   className?: string;
   children: ReactNode;

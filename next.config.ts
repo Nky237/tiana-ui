@@ -1,4 +1,5 @@
 import { parseServerEnv } from "./src/config/env-schema";
+import { assertNoPlaceholders } from "./src/lib/placeholders";
 import { securityHeaders } from "./src/lib/security/headers";
 
 import type { NextConfig } from "next";
@@ -7,7 +8,11 @@ import type { NextConfig } from "next";
 // invalid, instead of at the first request in production. Values are never printed.
 // `next typegen` (run by lint and typecheck) loads this file too, but only reads route files,
 // so it is skipped: linting and type-checking need no real settings. See docs/adr/0010.
-if (!process.argv.includes("typegen")) parseServerEnv(process.env);
+if (!process.argv.includes("typegen")) {
+  const env = parseServerEnv(process.env);
+  // A production deploy can't go live with "[COMPANY NAME]" in it. See docs/adr/0014.
+  if (env.APP_ENV === "production") assertNoPlaceholders();
+}
 
 const nextConfig: NextConfig = {
   // Automatic memoisation; no hand-written useMemo/useCallback. See docs/adr/0004.

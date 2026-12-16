@@ -3,22 +3,42 @@ import type { Route } from "next";
 /**
  * Everything that names or links the site, in one place. A new site starts by editing this
  * file. Links are typed: a link to a page that doesn't exist fails the build.
+ * Placeholders in square brackets fail a production build until filled in.
  */
 
 export const SITE = {
   name: "[SITE NAME]",
-  tagline: "[One line about what this site does.]",
+  tagline: "[SITE TAGLINE]",
 } as const;
 
 export type NavLink = { label: string; href: Route };
 
-/** The header's main links. Phase 7 adds the real pages (About, Contact…). */
+/** The header's main links. */
 export const NAV_LINKS: readonly NavLink[] = [
-  { label: "Home", href: "/" },
-  { label: "Style guide", href: "/style-guide" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
+
+/** The header's call to action, styled as a button. */
+export const NAV_CTA: NavLink = { label: "Get in touch", href: "/contact" };
 
 export type FooterColumn = { title: string; links: readonly NavLink[] };
 
-/** Footer link columns. Phase 9 adds Privacy and Terms. */
-export const FOOTER_COLUMNS: readonly FooterColumn[] = [{ title: "Site", links: NAV_LINKS }];
+/** Footer link columns. The style guide (/style-guide) is deliberately not linked. */
+export const FOOTER_COLUMNS: readonly FooterColumn[] = [
+  {
+    title: "Company",
+    links: [
+      { label: "Home", href: "/" },
+      { label: "About", href: "/about" },
+      { label: "Contact", href: "/contact" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Privacy", href: "/privacy" },
+      { label: "Terms", href: "/terms" },
+    ],
+  },
+];

@@ -45,7 +45,6 @@ export function securityHeaders({
         "bluetooth=()",
         "serial=()",
         "hid=()",
-        "browsing-topics=()",
       ].join(", "),
     },
   ];

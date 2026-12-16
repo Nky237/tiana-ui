@@ -6,11 +6,11 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/section";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Wordmark } from "@/components/wordmark";
-import { NAV_LINKS } from "@/config/site";
+import { NAV_CTA, NAV_LINKS } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 /**
@@ -49,6 +49,9 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-1">
           <ThemeToggle />
+          <ButtonLink href={NAV_CTA.href} className="ml-2 hidden lg:inline-flex">
+            {NAV_CTA.label}
+          </ButtonLink>
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu">
@@ -80,6 +83,16 @@ export function SiteHeader() {
                   ))}
                 </ul>
               </nav>
+              <ButtonLink
+                href={NAV_CTA.href}
+                size="lg"
+                className="mt-auto"
+                onClick={() => {
+                  setMenuOpen(false);
+                }}
+              >
+                {NAV_CTA.label}
+              </ButtonLink>
             </SheetContent>
           </Sheet>
         </div>

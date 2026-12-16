@@ -4,8 +4,13 @@ import { Container } from "@/components/ui/section";
 import { Wordmark } from "@/components/wordmark";
 import { FOOTER_COLUMNS, SITE } from "@/config/site";
 
-/** The footer on every site page: logo and tagline, link columns, and the copyright line. */
-export function SiteFooter() {
+import type { ReactNode } from "react";
+
+/**
+ * The footer on every site page: logo and tagline, link columns, and the copyright line.
+ * `status` is an optional slot (e.g. the live status badge) passed in by the route layout.
+ */
+export function SiteFooter({ status }: { status?: ReactNode }) {
   return (
     <footer className="mt-auto border-t border-border bg-surface">
       <Container className="py-12">
@@ -32,9 +37,12 @@ export function SiteFooter() {
             </nav>
           ))}
         </div>
-        <p className="mt-10 border-t border-border pt-6 text-small text-muted">
-          © {new Date().getFullYear()} {SITE.name}
-        </p>
+        <div className="mt-10 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-small text-muted">
+            © {new Date().getFullYear()} {SITE.name}
+          </p>
+          {status}
+        </div>
       </Container>
     </footer>
   );

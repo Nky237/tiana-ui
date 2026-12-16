@@ -1,18 +1,22 @@
-import { ButtonLink } from "@/components/ui/button";
-import { Container } from "@/components/ui/section";
-import { SITE } from "@/config/site";
+import {
+  CtaBand,
+  Faq,
+  FeatureGrid,
+  Hero,
+  Steps,
+  Testimonial,
+} from "@/components/sections/marketing-sections";
+import { HOME } from "@/content/home";
 
-// Placeholder home page. Phase 7 replaces it with real sections and copy.
 export default function HomePage() {
   return (
     <main id="main" className="flex-1">
-      <Container className="py-24">
-        <h1 className="text-display text-balance">{SITE.name}</h1>
-        <p className="mt-6 max-w-prose text-muted">{SITE.tagline}</p>
-        <ButtonLink href="/style-guide" className="mt-8">
-          See the style guide
-        </ButtonLink>
-      </Container>
+      <Hero {...HOME.hero} />
+      <FeatureGrid {...HOME.features} />
+      <Steps {...HOME.steps} />
+      <Testimonial {...HOME.testimonial} />
+      <Faq {...HOME.faq} />
+      <CtaBand {...HOME.cta} />
     </main>
   );
 }

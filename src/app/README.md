@@ -6,4 +6,4 @@ Next.js App Router: one folder per URL, plus the special files Next.js looks for
 
 **Does not belong here:** page copy (goes in `src/content/`), reusable UI (`src/components/`), feature logic (`src/features/`), direct HTTP calls (go through `src/services/`; lint blocks `@/lib/http` here).
 
-**Example:** `src/app/(marketing)/about/page.tsx` imports `aboutContent` from `@/content/about` and renders sections from `@/components/sections/`.
+**Example:** `src/app/(site)/about/page.tsx` imports `ABOUT` from `@/content/about` and renders sections from `@/components/sections/`.

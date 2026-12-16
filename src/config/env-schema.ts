@@ -9,6 +9,14 @@ export const serverEnvSchema = z.object({
   SITE_URL: z.url(),
   /** The backend the server talks to. Server-only: the browser never sees it (ADR 0005). */
   API_BASE_URL: z.url(),
+  /**
+   * "true" swaps the backend for the built-in mock (src/services/mock-backend.ts), so the site
+   * works locally with no backend running. Refused in production.
+   */
+  API_MOCK: z
+    .enum(["true", "false"])
+    .optional()
+    .transform((value) => value === "true"),
 });
 
 /** Set by the hosting platform, never by hand. Vercel sets VERCEL_ENV on every deploy. */
@@ -68,6 +76,9 @@ export function parseServerEnv(source: Readonly<Record<string, string | undefine
       ? []
       : result.error.issues.map((issue) => `- ${issue.path.join(".")}: ${issue.message}`)),
     ...findLeakyPublicVariables(source),
+    ...(source.VERCEL_ENV === "production" && source.API_MOCK === "true"
+      ? ["- API_MOCK: the mock backend can't be used in production. Remove it or set it to false."]
+      : []),
   ];
   if (problems.length > 0 || !result.success) {
     throw new Error(`Invalid environment variables:\n${problems.join("\n")}\nSee .env.example.`);

@@ -191,8 +191,8 @@ export default defineConfig([
     [NO_APP, NO_COMPONENTS, NO_FEATURES, NO_SERVICES, NO_CONTENT],
   ),
   layer(
-    "config-and-content",
-    ["src/{config,content}/**/*.{ts,tsx}"],
+    "config-content-validations",
+    ["src/{config,content,validations}/**/*.{ts,tsx}"],
     [NO_APP, NO_COMPONENTS, NO_FEATURES, NO_SERVICES, NO_HTTP],
   ),
 
