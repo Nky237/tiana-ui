@@ -2,6 +2,7 @@
   "name": "tiana",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
   "description": "Production-grade starter for public-facing websites: secure, accessible and fast by default.",
   "type": "module",
   "packageManager": "pnpm@12.18.0",

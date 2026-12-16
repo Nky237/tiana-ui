@@ -105,3 +105,9 @@ Built for **Vercel** (Node.js 26 runtime). Vercel reads the pnpm version from `p
 10. ~~SEO and metadata~~
 11. ~~Testing and CI completion (Playwright, axe, Lighthouse, budgets)~~
 12. **Documentation pass** (next)
+
+## Licence
+
+Copyright © 2026 Ezike Nkemdili Jane, Senior Frontend Engineer. All rights reserved.
+
+This code is shared so it can be read and evaluated. It may not be copied, modified or used in other projects without written permission.
