@@ -19,6 +19,9 @@
     "noImplicitOverride": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
+    // Dead code and stray labels are errors, not quiet warnings.
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
     "forceConsistentCasingInFileNames": true,
     // Type-only imports must say so (`import type`), so they are always erased.
     "verbatimModuleSyntax": true,

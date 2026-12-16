@@ -1,13 +1,13 @@
 # Reference repositories: what we adopted, saved and avoided
 
-Reviewed on 2026-11-14 by reading the code (nothing was run). Each repo was judged against our principles: BFF, server-first rendering, WCAG 2.2 AA, strict security. This file is also the starting list for the **admin boilerplate**.
+Reviewed on 2026-11-14 and re-read on 2026-12-16 against each repo's latest commit, by reading the code (nothing was run). Each repo was judged against our principles: BFF, server-first rendering, WCAG 2.2 AA, strict security. This file is also the starting list for the **admin boilerplate**.
 
-| Repo                                                                                                | Last commit | Stack                                                                                 | One-line verdict                                                                                                           |
-| --------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| [Kiranism/next-shadcn-dashboard-starter](https://github.com/Kiranism/next-shadcn-dashboard-starter) | 2026-11-02  | Next 16.4, React 19.3, TS 7, Base UI, TanStack Table/Form/Query, nuqs, Clerk, oxlint  | Best source for admin UI patterns; no tests, CI, CSP or env validation, and services run in the browser                    |
-| [kemalcalak/NextJS-Template](https://github.com/kemalcalak/NextJS-Template)                         | 2026-06-19  | Next 16.2, antd 6, axios, TanStack Query, Zustand, i18next, Vitest + MSW + Playwright | Best security/CI mechanics; not a BFF (`NEXT_PUBLIC_API_URL`, client-side fetching), auth checks only that a cookie exists |
-| [pldkhoi/react-ecc-starter](https://github.com/pldkhoi/react-ecc-starter)                           | 2026-05-18  | Vite SPA, React Router 7, Radix, TanStack Query, RHF, Zustand, Bun                    | Best process and docs (ADRs, recipes, grouped updates); tokens in `localStorage`, coverage inflated by exclusions          |
-| [fellipeutaka/next-template](https://github.com/fellipeutaka/next-template)                         | 2023-09-13  | Next 13, Tailwind 3, ESLint 8, Storybook 7                                            | Stale; ideas only (strict tsconfig, Storybook a11y). Ships with `ignoreBuildErrors: true`                                  |
+| Repo                                                                                                | Last commit | Stack                                                                                 | One-line verdict                                                                                                                                                                                                                                                           |
+| --------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Kiranism/next-shadcn-dashboard-starter](https://github.com/Kiranism/next-shadcn-dashboard-starter) | 2026-12-09  | Next 16.4, React 19.3, TS 7, Base UI, TanStack Table/Form/Query, nuqs, Clerk, oxlint  | Best source for admin UI patterns; now a BFF (server-only `data.ts` behind `/api` routes), but those routes don't validate input; no tests, CI, CSP or env validation                                                                                                      |
+| [kemalcalak/NextJS-Template](https://github.com/kemalcalak/NextJS-Template)                         | 2026-06-19  | Next 16.2, antd 6, axios, TanStack Query, Zustand, i18next, Vitest + MSW + Playwright | Best security/CI mechanics; not a BFF (pass-through `rewrites()`, browser WebSockets to the backend); auth checks only that a cookie exists; its nonce CSP allows inline styles and makes every page dynamic; no header tests, rate limiting or return-to-page after login |
+| [pldkhoi/react-ecc-starter](https://github.com/pldkhoi/react-ecc-starter)                           | 2026-05-18  | Vite SPA, React Router 7, Radix, TanStack Query, RHF, Zustand, Bun                    | Best process and docs (ADRs, recipes, grouped updates); tokens in `localStorage`, coverage inflated by exclusions; its HTTP client sends the token to absolute URLs; its secrets guard only checks AI-assistant edits                                                      |
+| [fellipeutaka/next-template](https://github.com/fellipeutaka/next-template)                         | 2023-09-13  | Next 13, Tailwind 3, ESLint 8, Storybook 7                                            | Stale; ideas only (strict tsconfig, Storybook a11y). Ships with `ignoreBuildErrors: true`                                                                                                                                                                                  |
 
 ## Adopted into Tiana
 
@@ -32,13 +32,13 @@ Reviewed on 2026-11-14 by reading the code (nothing was run). Each repo was judg
 ## Saved for the admin boilerplate
 
 - **Data table** (Kiranism): TanStack Table v9 + `use-data-table` hook; filters, sorting and pagination in the URL via nuqs; **one parser module shared by server and client** so the server-prefetched query key matches the client's.
-- **Per-feature data layer** (Kiranism): `api/types.ts` → `api/service.ts` → `api/queries.ts`, with the service made **server-only** behind a BFF.
+- **Per-feature data layer** (Kiranism): `types.ts` → `data.ts` (server-only, calls the backend) → `service.ts` (browser, calls our `/api`) → `queries.ts`. Add input validation in the route handlers, which they lack.
 - **Forms** (Kiranism): TanStack Form `createFormHook` with a registry of typed field components built on shadcn `Field`. Decide between this and React Hook Form in an ADR.
-- **Layout** (Kiranism): sidebar open state in a cookie; parallel routes with their own `loading.tsx`/`error.tsx`; command palette (pick one: cmdk).
-- **Access control** (Kiranism, kemalcalak): nav items with an `access` field and a `PermissionGate`, but **enforced on the server** (session lookup in the layout/route), never by cookie presence alone.
+- **Layout** (Kiranism): sidebar open state in a cookie; parallel routes with their own `loading.tsx`/`error.tsx`; command palette (they use kbar; cmdk is the alternative).
+- **Access control** (Kiranism, kemalcalak): nav items with an `access` field and a page-level `access` prop (there is no `PermissionGate`), but **enforced on the server** (session lookup in the layout/route), never by cookie presence alone.
 - **Auth hygiene** (kemalcalak): single-flight token refresh inside the server-only HTTP client; `queryClient.clear()` on login so one account's data never flashes for the next; separate admin login route.
 - **Optimistic updates** (pldkhoi): cancel in-flight queries → snapshot → roll back on error → invalidate on settle.
-- **State priority rule** (pldkhoi, adapted): server data → URL → TanStack Query → local state; a global store only when proven necessary.
+- **State priority rule** (pldkhoi, changed by us): server data → URL → TanStack Query → local state; a global store only when proven necessary. Their own rule ranks Zustand before `useState` and encourages stores to avoid prop drilling; we don't.
 - **Admin stack choice:** Vite + React Router is a valid option for internal tools ([ADR 0002](../adr/0002-nextjs-for-public-facing-sites.md)), but it still needs a BFF for tokens.
 
 ## Avoided (seen in the repos)
@@ -57,3 +57,10 @@ Reviewed on 2026-11-14 by reading the code (nothing was run). Each repo was judg
 - Coverage thresholds reached by excluding most of the code.
 - Unpinned GitHub Actions; interactive commit prompts that break GUI clients and agents.
 - Agent docs and READMEs that drifted from the code (three of four repos).
+
+## Re-read on 2026-12-16: changes to act on
+
+- **Our deny rules had the same gap as pldkhoi's:** `.claude/settings.json` patterns match only the start of a command, so `git push origin main --force` slips past. Real protection is GitHub branch protection on `main` (block force pushes); the patterns stay as a first line.
+- **Secrets guard:** pldkhoi's is a Claude Code hook (AI edits only). Ours is in the config check, so it covers people and CI.
+- **CSP (Phase 4):** copy kemalcalak's proxy mechanics, but without `style-src 'unsafe-inline'`, with `object-src 'none'`, `strict-dynamic` and `upgrade-insecure-requests`, dev relaxations keyed to `APP_ENV`, HSTS `preload` only in production, and tests for every header.
+- **Worth copying later:** Sentry tunnel route (kemalcalak) if we add error reporting; `useDeferredValue` with `aria-busy` while tables reload (Kiranism).

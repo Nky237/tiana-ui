@@ -36,6 +36,15 @@ Enforced by:
 - One extra network hop (browser → Vercel → backend), costing some latency and function time. Small compared with what it buys.
 - TanStack Query (client-side data) calls our Route Handlers or Server Actions, never the backend.
 
+## Exceptions (decided per site, each in its own ADR)
+
+- **Large file uploads:** our server issues a short-lived presigned URL; the browser uploads straight to storage.
+- **Real-time (chat, live updates):** our server issues a short-lived token; the browser connects to the realtime service directly. Polling a Route Handler covers simple cases.
+
+## Non-public apps (admin tools)
+
+SEO and hiding the backend matter less behind a login, so an admin app may be a plain React SPA calling its API from the browser. One rule still holds: **tokens never live in browser JavaScript** (`localStorage`, `sessionStorage`). Either the backend sets an `HttpOnly`, `Secure`, `SameSite` session cookie with CSRF protection (when we own the backend), or a thin BFF holds the token (when the backend only accepts bearer tokens, e.g. an identity provider). This follows the IETF's "OAuth 2.0 for Browser-Based Applications". The admin boilerplate records its choice in its own ADR.
+
 ## Revisit when
 
-Never for public sites. Internal tools follow the same rule even if they are SPAs ([ADR 0002](0002-nextjs-for-public-facing-sites.md)).
+Never for public sites.
