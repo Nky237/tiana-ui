@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+/*
+ * Tiana design tokens. Components use these names (bg-primary, text-muted…), never colour
+ * codes, so a new site restyles here and only here. Why: docs/adr/0013.
+ *
+ * Every colour is light-dark(light value, dark value). The browser picks one from
+ * `color-scheme`: the device setting by default, or the visitor's choice, which the server
+ * writes onto <html data-theme> from a cookie (no inline script, nothing to flash).
+ * Placeholder palette: neutral slate with a blue accent. Text pairs meet WCAG AA (4.5:1).
+ */
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme {
+  /* Only our palette exists: Tailwind's default colours are switched off, so a stray
+     `bg-green-500` simply doesn't work and every colour is a deliberate token. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* Surfaces */
+  --color-background: light-dark(#ffffff, #0b1120);
+  --color-surface: light-dark(#f8fafc, #111a2e);
+  --color-surface-raised: light-dark(#ffffff, #16213a);
+  --color-border: light-dark(#e2e8f0, #26324d);
+
+  /* Text */
+  --color-foreground: light-dark(#0f172a, #e2e8f0);
+  --color-muted: light-dark(#475569, #94a3b8);
+
+  /* Brand: one accent, used for actions and links */
+  --color-primary: light-dark(#1d4ed8, #60a5fa);
+  --color-primary-hover: light-dark(#1e40af, #93c5fd);
+  --color-primary-foreground: light-dark(#ffffff, #0b1120);
+  --color-primary-subtle: light-dark(#eff6ff, #172554);
+
+  /* Status: reserved for meaning, always with an icon or words, never colour alone */
+  --color-danger: light-dark(#b91c1c, #f87171);
+  --color-danger-subtle: light-dark(#fef2f2, #2a1215);
+  --color-success: light-dark(#15803d, #4ade80);
+  --color-success-subtle: light-dark(#f0fdf4, #0f2417);
+  --color-warning: light-dark(#a16207, #facc15);
+  --color-warning-subtle: light-dark(#fefce8, #2a230b);
+
+  /* Focus ring: visible on every surface */
+  --color-focus: light-dark(#1d4ed8, #93c5fd);
+
+  /* Type sizes (fluid; body text never below 16px) */
+  --text-display: clamp(2.5rem, 1.8rem + 3vw, 4.25rem);
+  --text-display--line-height: 1.05;
+  --text-display--font-weight: 700;
+  --text-h2: clamp(1.75rem, 1.45rem + 1.2vw, 2.25rem);
+  --text-h2--line-height: 1.15;
+  --text-h2--font-weight: 650;
+  --text-h3: 1.375rem;
+  --text-h3--line-height: 1.3;
+  --text-h3--font-weight: 600;
+  --text-body: clamp(1rem, 0.95rem + 0.25vw, 1.0625rem);
+  --text-body--line-height: 1.6;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.4;
+  --text-label--font-weight: 600;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+
+  /* Shape and depth */
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.06), 0 8px 24px rgb(15 23 42 / 0.06);
+  --shadow-lifted: 0 2px 4px rgb(15 23 42 / 0.08), 0 16px 40px rgb(15 23 42 / 0.12);
+
+  /* Layout */
+  --container-content: 75rem; /* 1200px */
+  --container-prose: 68ch;
+
+  /* Motion: short, and switched off for people who prefer reduced motion (below) */
+  --animate-fade-in: fade-in 200ms ease-out;
+  --animate-fade-out: fade-out 150ms ease-in;
+  --animate-sheet-in: sheet-in 250ms ease-out;
+  --animate-sheet-out: sheet-out 200ms ease-in;
+  --animate-dialog-in: dialog-in 200ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -48%) scale(0.98);
+    }
+  }
+}
+
+/* The font comes from next/font in layout.tsx (self-hosted: no third-party request). */
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* So the sticky header never covers a heading you jump to. */
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* A visible 2px focus ring on everything (WCAG 2.4.7, 2.4.11). */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

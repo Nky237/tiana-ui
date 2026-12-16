@@ -2,7 +2,7 @@
 
 A production-grade starter for **public-facing** websites and apps: secure, accessible and fast by default. Every file, setting and dependency has a written reason. This README gives the short version; [`docs/adr/`](docs/adr/) has the full reasoning.
 
-> **Status:** Phase 4 of 12 (security). Not yet ready to build a site on. See [Roadmap](#roadmap).
+> **Status:** Phase 6 of 12 (design system and layout). Not yet ready to build a site on. See [Roadmap](#roadmap).
 
 ## Quick start
 
@@ -48,6 +48,7 @@ One row per decision. Follow the ADR link for context, alternatives and trade-of
 | Git hooks               | **Husky + lint-staged + commitlint**                                                                                                                                        | lefthook, commitizen                                         | Fast checks before each commit; Conventional Commits without interactive prompts; CI re-checks everything                                                                                                                             | [0006](docs/adr/0006-linting-and-formatting.md)                   |
 | Content Security Policy | **Nonce per request** (`src/proxy.ts`), `strict-dynamic`, no `unsafe-inline` scripts; every page rendered per request                                                       | Static pages with SRI hashes; `unsafe-inline`                | A spike showed SRI can't cover Next's inline page-data scripts, so strict + static isn't possible; security wins                                                                                                                      | [0007](docs/adr/0007-content-security-policy-strategy.md)         |
 | Security headers        | HSTS, nosniff, Referrer-Policy, frame and cross-origin isolation, Permissions-Policy; safe redirects; rate limiting (Vercel Firewall + in-code limiter)                     | Upstash Redis now; headers in the proxy                      | Covers every response, blocks open redirects, and stops abuse at the edge first                                                                                                                                                       | [0012](docs/adr/0012-security-headers-redirects-rate-limiting.md) |
+| Design system           | **Tailwind v4 tokens** (one file), shadcn-style components on **Radix**; light/dark with `light-dark()` and a server-read cookie                                            | next-themes, Base UI, MUI/Chakra                             | One place to restyle a site; accessible behaviour built in; no theme flash and no inline script for the CSP                                                                                                                           | [0013](docs/adr/0013-design-system-and-layout.md)                 |
 | Secret leaks            | `server-only`, minimal props, bundle scan                                                                                                                                   | React taint APIs                                             | Taint needs React's experimental channel                                                                                                                                                                                              | [0008](docs/adr/0008-no-react-taint.md)                           |
 | Tests                   | **Vitest** (+ Playwright and axe later)                                                                                                                                     | Jest, Vitest Browser Mode                                    | Fast, native TypeScript/ESM; real-browser checks belong in Playwright                                                                                                                                                                 | [0009](docs/adr/0009-testing-with-vitest.md)                      |
 | Configuration           | **One Zod schema**, checked at build time; typed `env`; `APP_ENV` from `VERCEL_ENV`                                                                                         | `@t3-oss/env-nextjs`, checking at first use                  | A missing setting stops the build instead of failing in production; errors never print values; a test keeps `.env.example` in step                                                                                                    | [0010](docs/adr/0010-validated-configuration.md)                  |
@@ -74,9 +75,9 @@ Built for **Vercel** (Node.js 26 runtime). Vercel reads the pnpm version from `p
 1. ~~Scaffold and tooling~~
 2. ~~Config: env schemas, typed config, startup validation~~
 3. ~~HTTP client and error model~~
-4. **Security layer: headers, CSP, safe redirects, rate limiting** (current)
-5. Design system: Tailwind v4 tokens, shadcn + Base UI, theme
-6. Site config, layout, navbar and footer
+4. ~~Security layer: headers, CSP, safe redirects, rate limiting~~
+5. ~~Design system: Tailwind v4 tokens, shadcn + Radix, theme~~
+6. **Site config, layout, navbar and footer** (current)
 7. Content layer and pages
 8. Contact feature and the TanStack Query example
 9. Legal templates and placeholder guard

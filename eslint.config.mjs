@@ -173,6 +173,7 @@ export default defineConfig([
   // Layer boundaries. Later entries override earlier ones for matching files.
   layer("all", ["src/**/*.{ts,tsx}"], []),
   layer("app", ["src/app/**/*.{ts,tsx}"], [NO_HTTP]),
+  layer("layout", ["src/layout/**/*.{ts,tsx}"], [NO_APP, NO_FEATURES, NO_SERVICES, NO_HTTP]),
   layer("features", ["src/features/**/*.{ts,tsx}"], [NO_APP, NO_HTTP]),
   layer(
     "components",
