@@ -1,7 +1,7 @@
 # ADR 0007: Content Security Policy strategy
 
-- **Status:** Proposed (decided by the Phase 4 spike)
-- **Date:** 2026-11-14
+- **Status:** Accepted (Phase 4 spike, 2026-12-16)
+- **Date:** 2026-11-14, decided 2026-12-16
 
 ## Context
 
@@ -28,9 +28,27 @@ In Next.js 16, Cache Components _is_ the PPR model, and new 16.4 apps enable it 
 | Hash/SRI, routes stay static | Strict _if_ inline RSC scripts can be covered | Best                                                         | Experimental flag  |
 | Hybrid                       | Strict if SRI works                           | Good                                                         | Two CSP code paths |
 
+## Spike result (2026-12-16)
+
+Built the scaffold with `experimental.sri` and the strictest static policy (`script-src 'self'`, no `unsafe-inline`), then loaded it in Chrome:
+
+- SRI added `integrity` hashes to the **5 script files**, but the page also had **6 inline scripts** (`self.__next_f.push(...)`, the React Server Components payload). SRI does not cover them.
+- Chrome blocked all 6 ("Executing inline script violates … `script-src 'self'`"). The page would render HTML but never hydrate.
+
+**So the answer is "no": we use nonce-based CSP on every route, rendered per request.**
+
+## What we built
+
+- `src/proxy.ts` makes a 128-bit nonce per request and sets the policy on both the request (Next.js reads the nonce from it and tags its own scripts) and the response. It skips API routes, built files and link prefetches.
+- `src/lib/security/csp.ts` builds the policy: `script-src 'self' 'nonce-…' 'strict-dynamic'`; `style-src 'self' 'nonce-…'`; `style-src-attr 'unsafe-inline'` (style attributes from UI libraries; they can't run code); `object-src 'none'`; `base-uri`/`form-action 'self'`; `frame-ancestors 'none'`; `connect-src 'self'` (ADR 0005); `upgrade-insecure-requests` over HTTPS. `next dev` alone adds `'unsafe-eval'` and inline styles.
+- The root layout calls `connection()`, so no page is prerendered without a nonce.
+- Verified on `next start`: every inline script carries the nonce, each request gets a new one, and Chrome reports 0 violations. Unit tests pin the policy (no `unsafe-inline` or `unsafe-eval` in production scripts).
+
 ## Consequences
 
-Until Phase 4: pages are static and there is no CSP yet. This ADR is updated to **Accepted** with the spike's evidence.
+- Every page is rendered per request: one Vercel function call per page view, and no CDN caching of HTML. Data can still be cached per service call.
+- `cacheComponents` (Partial Prerendering) stays off; it can't work with nonces.
+- A third-party script (analytics, chat) must be loaded with the nonce (`next/script` with `nonce`), and its domains added to `script-src`/`connect-src` in `csp.ts`, deliberately and with an ADR.
 
 ## Revisit when
 

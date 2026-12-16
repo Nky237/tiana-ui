@@ -1,4 +1,5 @@
 import { parseServerEnv } from "./src/config/env-schema";
+import { securityHeaders } from "./src/lib/security/headers";
 
 import type { NextConfig } from "next";
 
@@ -18,9 +19,14 @@ const nextConfig: NextConfig = {
   // Don't advertise the framework in response headers.
   poweredByHeader: false,
 
-  // Cache Components is deliberately OFF until the CSP spike in Phase 4 decides
-  // between hash-based CSP (keeps prerendering) and nonce-based CSP (dynamic rendering).
-  // See docs/adr/0007-content-security-policy-strategy.md.
+  // Security headers on every response, files included. The CSP is set per request in
+  // src/proxy.ts because it carries a fresh nonce. See docs/adr/0012.
+  headers() {
+    return Promise.resolve([{ source: "/:path*", headers: securityHeaders() }]);
+  },
+
+  // Cache Components (Partial Prerendering) stays OFF: it can't work with a nonce-based CSP,
+  // and the Phase 4 spike showed a static, strict CSP isn't possible. See docs/adr/0007.
 };
 
 export default nextConfig;
