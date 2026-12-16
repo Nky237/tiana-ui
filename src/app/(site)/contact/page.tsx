@@ -3,10 +3,11 @@ import { Mail, MapPin, Clock } from "lucide-react";
 import { Container } from "@/components/ui/section";
 import { CONTACT } from "@/content/contact";
 import { ContactForm } from "@/features/contact/contact-form";
+import { pageMetadata } from "@/lib/seo";
 
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = pageMetadata({ ...CONTACT.meta, path: "/contact" });
 
 export default function ContactPage() {
   const { details } = CONTACT;

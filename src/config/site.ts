@@ -9,6 +9,10 @@ import type { Route } from "next";
 export const SITE = {
   name: "[SITE NAME]",
   tagline: "[SITE TAGLINE]",
+  /** Default description for search results and link previews. */
+  description: "[ONE-SENTENCE SITE DESCRIPTION]",
+  /** Language and region of the copy, for link previews (Open Graph format). */
+  locale: "en_GB",
 } as const;
 
 export type NavLink = { label: string; href: Route };

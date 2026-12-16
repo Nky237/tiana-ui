@@ -1,6 +1,10 @@
 /** About page copy. Sample text: rewrite it. Placeholders in square brackets must be filled in. */
 
 export const ABOUT = {
+  meta: {
+    title: "About",
+    description: "Who we are, why we exist and the people behind [COMPANY NAME].",
+  },
   title: "About [COMPANY NAME]",
   intro:
     "A short paragraph about why the company exists and who it serves. Keep it human and specific.",

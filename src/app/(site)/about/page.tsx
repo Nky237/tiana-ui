@@ -3,10 +3,11 @@ import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Container, Section, SectionHeading } from "@/components/ui/section";
 import { ABOUT } from "@/content/about";
 import { HOME } from "@/content/home";
+import { pageMetadata } from "@/lib/seo";
 
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = pageMetadata({ ...ABOUT.meta, path: "/about" });
 
 /** Initials for the photo placeholder: "Ada Lovelace" → "AL". */
 function initials(name: string): string {

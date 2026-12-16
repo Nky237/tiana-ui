@@ -1,6 +1,10 @@
 /** Contact page copy. Placeholders in square brackets must be filled in before going live. */
 
 export const CONTACT = {
+  meta: {
+    title: "Contact",
+    description: "Send us a message and we'll reply within two working days.",
+  },
   title: "Contact us",
   intro: "Send us a message and we'll reply within two working days.",
   details: {

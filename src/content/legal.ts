@@ -7,6 +7,8 @@
 export type LegalSection = { id: string; title: string; paragraphs: readonly string[] };
 export type LegalPage = {
   title: string;
+  /** For search results and link previews. */
+  description: string;
   updated: string;
   intro: string;
   sections: readonly LegalSection[];
@@ -14,6 +16,7 @@ export type LegalPage = {
 
 export const PRIVACY: LegalPage = {
   title: "Privacy policy",
+  description: "What personal information we collect through this website, why, and your rights.",
   updated: "[EFFECTIVE DATE]",
   intro:
     "This policy explains what personal information [COMPANY NAME] collects through this website, why, and the choices you have.",
@@ -60,6 +63,7 @@ export const PRIVACY: LegalPage = {
 
 export const TERMS: LegalPage = {
   title: "Terms of use",
+  description: "The rules for using this website.",
   updated: "[EFFECTIVE DATE]",
   intro:
     "These terms apply to your use of this website, run by [COMPANY NAME]. By using the site, you agree to them.",

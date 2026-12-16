@@ -4,6 +4,12 @@
  */
 
 export const HOME = {
+  // The home page title is the site name and tagline (src/config/site.ts).
+  meta: {
+    description:
+      "One or two sentences for search results and link previews: who it's for and what they get.",
+  },
+
   hero: {
     eyebrow: "Built for speed, accessibility and security",
     title: "A clear promise in a single, confident line",

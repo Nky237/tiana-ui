@@ -2,7 +2,8 @@ import { Inter } from "next/font/google";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 
-import { SITE } from "@/config/site";
+import { env } from "@/config/env";
+import { siteMetadata } from "@/lib/seo";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 
 import type { Metadata } from "next";
@@ -13,11 +14,8 @@ import "./globals.css";
 // visitor's browser (privacy, and CSP font-src 'self'), and no layout shift while it loads.
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
-// Placeholder metadata; Phase 10 adds titles per page, social cards and the sitemap.
-export const metadata: Metadata = {
-  title: SITE.name,
-  description: SITE.tagline,
-};
+// Site-wide defaults; each page adds its own with pageMetadata() (src/lib/seo.ts).
+export const metadata: Metadata = siteMetadata(env.SITE_URL, env.APP_ENV);
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Every page is rendered per request, so each gets the fresh CSP nonce from src/proxy.ts.
