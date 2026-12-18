@@ -27,7 +27,7 @@
     "spell": "cspell --no-progress --no-summary"
   },
   "dependencies": {
-    "@hookform/resolvers": "7.0.9",
+    "@hookform/resolvers": "7.0.13",
     "@tanstack/react-query": "5.108.4",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
